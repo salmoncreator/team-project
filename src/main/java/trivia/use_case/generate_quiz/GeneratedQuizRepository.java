@@ -5,5 +5,5 @@ import trivia.entity.Quiz;
 
 /** Port for saving a confirmed generated quiz. */
 public interface GeneratedQuizRepository {
-    void save(Quiz quiz) throws IOException;
+  void save(Quiz quiz) throws IOException;
 }
