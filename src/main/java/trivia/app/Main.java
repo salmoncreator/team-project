@@ -53,7 +53,7 @@ public final class Main {
       QuizController controller = new QuizController(interactor);
       QuizView view = new QuizView(controller, viewModel, quizRepository.getAvailableQuizzes());
       javax.swing.JMenuBar menuBar = new javax.swing.JMenuBar();
-      javax.swing.JMenu menu = new javax.swing.JMenu("Quiz creator");
+      javax.swing.JMenu menu = new javax.swing.JMenu("Quiz Creator");
       menuBar.add(menu);
       CreateQuizPresenter creatorPresenter =
           new CreateQuizPresenter(
