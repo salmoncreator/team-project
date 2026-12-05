@@ -5,5 +5,5 @@ import trivia.entity.QuizResult;
 import java.util.List;
 
 public interface ResultsQuizResultDataAccessInterface {
-    List<QuizResult> getAllById(String quiz_id);
+    List<QuizResult> getAllById(String quizId);
 }

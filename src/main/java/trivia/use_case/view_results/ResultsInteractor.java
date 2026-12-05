@@ -28,13 +28,13 @@ public class ResultsInteractor implements ResultsInputBoundary{
 
     @Override
     public void getResults(ResultsInputData resultsInputData) {
-        String quiz_id = resultsInputData.getQuiz_id();
-        List<QuizResult> results = quizResultDataAccessObject.getAllById(quiz_id);
+        String quizId = resultsInputData.getQuizId();
+        List<QuizResult> results = quizResultDataAccessObject.getAllById(quizId);
         if (results.isEmpty()) {
             resultsPresenter.prepareError("No results for that quiz");
             return;
         }
-        String quiz_name = results.get(0).getQuizTitle();
+        String quizName = results.get(0).getQuizTitle();
         List<String> resultIds = new ArrayList<>();
         List<String> participantNames = new ArrayList<>();
         List<Integer> scores = new ArrayList<>();
@@ -45,7 +45,7 @@ public class ResultsInteractor implements ResultsInputBoundary{
             scores.add(result.getScore());
         }
 
-        ResultsOutputData outputData = new ResultsOutputData(quiz_name,
+        ResultsOutputData outputData = new ResultsOutputData(quizName,
                                                             resultIds,
                                                             participantNames,
                                                             scores,
@@ -57,11 +57,11 @@ public class ResultsInteractor implements ResultsInputBoundary{
     @Override
     public void getQuizList() {
         List<Quiz> quizzes = quizDataAccessObject.getAvailableQuizzes();
-        Map<String, String> available_quizzes = new HashMap<>();
+        Map<String, String> availableQuizzes = new HashMap<>();
         for (Quiz quiz : quizzes) {
-            available_quizzes.put(quiz.getId(), quiz.getTitle());
+            availableQuizzes.put(quiz.getId(), quiz.getTitle());
         }
-        resultsPresenter.prepareQuizList(available_quizzes);
+        resultsPresenter.prepareQuizList(availableQuizzes);
     }
 
 }

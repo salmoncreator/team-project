@@ -6,7 +6,7 @@ import java.util.UUID;
 import trivia.entity.Question;
 import trivia.entity.Quiz;
 
-public final class CreateQuizInteractor {
+public final class CreateQuizInteractor implements CreateQuizInputBoundary {
     public interface Repository {
         void save(Quiz quiz) throws IOException;
     }

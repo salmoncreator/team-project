@@ -2,10 +2,11 @@ package trivia.interface_adapter.create_quiz;
 
 import java.util.List;
 import trivia.entity.Question;
+import trivia.use_case.create_quiz.CreateQuizInputBoundary;
 import trivia.use_case.create_quiz.CreateQuizInteractor;
 
 public final class CreateQuizController {
-    private final CreateQuizInteractor interactor;
+    private final CreateQuizInputBoundary interactor;
 
     public CreateQuizController(CreateQuizInteractor interactor) {
         this.interactor = interactor;

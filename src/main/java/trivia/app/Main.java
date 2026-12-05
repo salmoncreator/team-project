@@ -66,7 +66,7 @@ public final class Main {
                             trivia.view.QuizEditor.open(view, quiz, creator)));
             view.setJMenuBar(menuBar);
 
-
+            //Adding the View Results Use Case
             javax.swing.JMenu resultsMenu = new javax.swing.JMenu("Quiz Results");
             menuBar.add(resultsMenu);
 
@@ -76,17 +76,17 @@ public final class Main {
             ResultsInteractor resultsInteractor = new ResultsInteractor(resultsPresenter, resultRepository,quizRepository);
             ResultsController resultsController = new ResultsController(resultsInteractor);
 
-            List<String> quiz_names = new ArrayList<>();
-            List<String> quiz_ids = new ArrayList<>();
+            List<String> quizNames = new ArrayList<>();
+            List<String> quizIds = new ArrayList<>();
 
             for (Quiz quiz: quizRepository.getAvailableQuizzes()) {
-                quiz_names.add(quiz.getTitle());
-                quiz_ids.add(quiz.getId());
+                quizNames.add(quiz.getTitle());
+                quizIds.add(quiz.getId());
             }
 
 
             resultsMenu.add("View Results").addActionListener(e ->
-                    new ResultsView(resultsController, resultsViewModel).display(quiz_names, quiz_ids));
+                    new ResultsView(resultsController, resultsViewModel).display(quizNames, quizIds));
 
 
             view.setVisible(true);

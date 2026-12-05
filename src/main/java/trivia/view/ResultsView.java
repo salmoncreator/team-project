@@ -15,8 +15,8 @@ import java.util.List;
 
 public class ResultsView extends JPanel implements ResultsViewModelListener {
 
-    private ResultsController controller;
-    private ResultsViewModel resultsViewModel;
+    private final ResultsController controller;
+    private final ResultsViewModel resultsViewModel;
 
     private final DefaultListModel<String> quizListModel = new DefaultListModel<>();
     private final JList<String> quizList = new JList<>(quizListModel);
@@ -51,18 +51,18 @@ public class ResultsView extends JPanel implements ResultsViewModelListener {
 
     }
     // Will probably need to refactor to make UI more modular
-    public void display(List<String> quiz_name_list, List<String> quiz_id_list){
+    public void display(List<String> quizNameList, List<String> quizIdList){
         JFrame window = new JFrame();
         window.setSize(400,400);
         window.add(this);
         window.setVisible(true);
 
-        String[] name_list = new String[quiz_id_list.size()];
-        for (int i = 0; i < quiz_id_list.size(); i ++){
-            name_list[i] = quiz_name_list.get(i);
+        String[] nameList = new String[quizIdList.size()];
+        for (int i = 0; i < quizIdList.size(); i ++){
+            nameList[i] = quizNameList.get(i);
         }
-        this.quizList.setListData(name_list);
-        this.availableQuizIds = quiz_id_list;
+        this.quizList.setListData(nameList);
+        this.availableQuizIds = quizIdList;
     }
 
     @Override
@@ -71,7 +71,7 @@ public class ResultsView extends JPanel implements ResultsViewModelListener {
         String errorMessage =  state.getErrorMessage();
         if (errorMessage.isEmpty()){
             JFrame reviewWindow = new JFrame();
-            reviewWindow.setTitle("The " + state.getQuiz_name() + " quiz with a total of "
+            reviewWindow.setTitle("The " + state.getQuizName() + " quiz with a total of "
                     + state.getTotalQuestions() + " questions");
             reviewWindow.setSize(600,500);
 

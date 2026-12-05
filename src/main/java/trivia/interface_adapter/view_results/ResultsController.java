@@ -17,8 +17,8 @@ public class ResultsController {
     /**
      * Executes the Quiz Results use case.
      */
-    public void execute(String quiz_id) {
-        final ResultsInputData resultsInputData = new ResultsInputData(quiz_id);
+    public void execute(String quizId) {
+        final ResultsInputData resultsInputData = new ResultsInputData(quizId);
 
         resultsInteractor.getResults(resultsInputData);
     }

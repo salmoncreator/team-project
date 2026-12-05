@@ -81,19 +81,21 @@ public final class JsonFileQuizResultDataAccessObject implements QuizResultDataA
         }
         return quoted.append('"').toString();
     }
-
+    /** returns the list of all quizResults with id quizId
+     * @param quizId id of quiz to get results from
+     * */
     @Override
-    public List<QuizResult> getAllById(String quiz_id) {
+    public List<QuizResult> getAllById(String quizId) {
         List<QuizResult> quizzes = new ArrayList<>();
         try {
             BufferedReader in = new BufferedReader(new FileReader(file.toFile()));
             String content;
             while ((content = in.readLine()) != null) {
                 JSONObject obj = new JSONObject(content);
-                if (Objects.equals(obj.getString("quizId"), quiz_id)){
+                if (Objects.equals(obj.getString("quizId"), quizId)){
                     String resultId = obj.getString("resultId");
                     String participantName = obj.getString("participantName");
-                    String quizId = obj.getString("quizId");
+                    String quizIdJson = obj.getString("quizId");
                     String quizTitle = obj.getString("quizTitle");
                     int score = obj.getInt("score");
                     int totalQuestions = obj.getInt("totalQuestions");
@@ -113,7 +115,7 @@ public final class JsonFileQuizResultDataAccessObject implements QuizResultDataA
                     quizzes.add(new QuizResult(
                             resultId,
                             participantName,
-                            quizId,
+                            quizIdJson,
                             quizTitle,
                             score,
                             totalQuestions,

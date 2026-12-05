@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class ResultsState {
-    private String quiz_name = "";
+    private String quizName = "";
     private List<String> resultIds = new ArrayList<>();
     private List<String> participantNames = new ArrayList<>();
     private List<Integer> scores = new ArrayList<>();
@@ -13,8 +13,8 @@ public class ResultsState {
     private String errorMessage = "";
 
 
-    public String getQuiz_name() {
-        return quiz_name;
+    public String getQuizName() {
+        return quizName;
     }
 
     public List<String> getResultIds() {
@@ -45,8 +45,8 @@ public class ResultsState {
         this.totalQuestions = totalQuestions;
     }
 
-    public void setQuiz_name(String quiz_name) {
-        this.quiz_name = quiz_name;
+    public void setQuizName(String quizName) {
+        this.quizName = quizName;
     }
 
     public void setResultIds(List<String> resultIds) {

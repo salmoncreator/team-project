@@ -2,14 +2,14 @@ package trivia.use_case.view_results;
 
 public class ResultsInputData {
 
-    private final String quiz_id;
+    private final String quizId;
 
-    public ResultsInputData(String quiz_id) {
-        this.quiz_id = quiz_id;
+    public ResultsInputData(String quizId) {
+        this.quizId = quizId;
     }
 
-    public String getQuiz_id() {
-        return quiz_id;
+    public String getQuizId() {
+        return quizId;
     }
 
 }
