@@ -34,7 +34,7 @@ The Trivia Quiz Program is an interactive application in which users can create,
 
 ### Quiz Reviewer
 9. As a quiz reviewer, I want to view a summary screen showing each participant's score after they complete the quiz.
-10. As a quiz reviewer, I want to click on a participant’s name to see a detailed breakdown of their answers and which ones were correct.
+10. As a quiz reviewer, I want to click on a participant’s name to see a detailed breakdown of their answers and which ones were correct. *(Planned; not implemented in the MVP.)*
 11. As a quiz reviewer, I want to view a summary screen showing each participant's score after they complete the quiz.
 
 ---
@@ -142,6 +142,8 @@ The Trivia Quiz Program is an interactive application in which users can create,
 
 ### Use Case 5: View Participant Answer Breakdown
 
+> **Status: planned extension, not implemented in the MVP.** Each saved result already stores the participant's per-question answers, but there is no screen yet for viewing the breakdown.
+
 **Primary actor:** Quiz Reviewer
 
 **Preconditions:** The reviewer is viewing results for a quiz, and at least one participant has a recorded result with individual answers.
@@ -165,7 +167,7 @@ The Trivia Quiz Program is an interactive application in which users can create,
 
 ## Minimal Viable Product (MVP)
 
-The MVP focuses on the four original core use cases. The participant answer breakdown (Use Case 5) extends results review and can be integrated with that feature. The following responsibilities are proposed and should be confirmed by the team.
+The MVP focuses on the four original core use cases. The participant answer breakdown (Use Case 5) extends results review and is a planned extension that is not implemented in the MVP. The following responsibilities are proposed and should be confirmed by the team.
 
 | Team Member | MVP Use Case |
 |-------------|--------------|
@@ -385,6 +387,8 @@ sequenceDiagram
 ```
 
 ### Sequence Diagram 4: View Participant Answer Breakdown
+
+> **Planned design, not implemented.** The classes below (`AnswerDetailsController`, `AnswerDetailsInteractor`, `AnswerDetailsPresenter`) do not exist in the code yet.
 
 ```mermaid
 sequenceDiagram
