@@ -14,7 +14,7 @@
 
 ### Domain
 
-The Trivia Quiz Program is an interactive application in which users can create, customize, save, and take multiple-choice trivia quizzes. Quiz takers enter their names, answer questions, monitor their progress and score, and view their final results. Quiz creators can write and edit questions, preview their quizzes, and save them for later use. Quiz reviewers can view participants' results for a selected quiz. The application aims to make trivia accessible, engaging, and easy to manage.
+The Trivia Quiz Program is an interactive application in which users can create, customize, save, and take multiple-choice trivia quizzes. Quiz takers enter their names, answer questions, monitor their progress and score, and view their final results. Quiz creators can write and edit questions, preview their quizzes, and save them for later use. Quizzes may also be generated online through the OpenTDB API. Quiz reviewers can view participants' results for a selected quiz. The application aims to make trivia accessible, engaging, and easy to manage.
 
 ---
 
@@ -238,7 +238,7 @@ The quiz creator can generate a quiz by choosing a category, a difficulty, and a
 ---
 ## Design Diagrams
 
-These diagrams are **proposed designs**, not a claim about already implemented Java classes. In keeping with Chapter 8, the class diagram shows structure, while each sequence diagram traces a specific scenario through object interactions. The use cases above intentionally avoid prescribing implementation details.
+The class diagram and sequence diagrams 1, 2 and 5 reflect the classes implemented in `src/main/java/trivia`. In keeping with Chapter 8, the class diagram shows structure, while each sequence diagram traces a specific scenario through object interactions. The use cases above intentionally avoid prescribing implementation details.
 
 ### UML Class Diagram
 
@@ -246,42 +246,52 @@ These diagrams are **proposed designs**, not a claim about already implemented J
 classDiagram
     class Participant {
         -String name
-        -List~QuizResult~ results
         +getName() String
-        +addResult(QuizResult result) void
     }
     class Question {
         -String questionText
         -List~String~ answerChoices
         -int correctAnswerIndex
+        +getQuestionText() String
+        +getAnswerChoices() List~String~
+        +getCorrectAnswerIndex() int
         +isCorrect(int answerIndex) boolean
     }
     class Quiz {
         -String id
         -String title
         -List~Question~ questions
-        +addQuestion(Question question) void
-        +removeQuestion(int index) void
+        +getId() String
+        +getTitle() String
         +getQuestion(int index) Question
         +getQuestionCount() int
     }
     class QuizSession {
         -Participant participant
         -Quiz quiz
+        -List~SubmittedAnswer~ answers
         -int currentQuestionIndex
         -int score
-        -List~SubmittedAnswer~ answers
-        +submitAnswer(int index) boolean
+        +submitAnswer(int answerIndex) boolean
+        +getCurrentQuestion() Question
         +isComplete() boolean
         +getScore() int
+        +getAnsweredCount() int
+        +createResult() QuizResult
     }
     class QuizResult {
+        -String resultId
         -String participantName
         -String quizId
+        -String quizTitle
         -int score
         -int totalQuestions
         -List~SubmittedAnswer~ answers
+        +getResultId() String
+        +getParticipantName() String
+        +getQuizId() String
         +getScore() int
+        +getAnswers() List~SubmittedAnswer~
     }
     class SubmittedAnswer {
         -int questionIndex
@@ -289,14 +299,15 @@ classDiagram
         -int correctAnswerIndex
         +isCorrect() boolean
     }
-    Quiz "1" *-- "1..*" Question
-    Participant "1" --> "0..*" QuizSession
-    Quiz "1" --> "0..*" QuizSession
-    QuizSession "1" --> "0..1" QuizResult : produces
-    Participant "1" --> "0..*" QuizResult
-    QuizSession "1" --> "0..*" SubmittedAnswer : records
+    Quiz "1" *-- "1..*" Question : contains
+    QuizSession "0..*" --> "1" Participant : attempted by
+    QuizSession "0..*" --> "1" Quiz : attempts
+    QuizSession "1" *-- "0..*" SubmittedAnswer : records
+    QuizSession ..> QuizResult : creates
     QuizResult "1" *-- "0..*" SubmittedAnswer : retains
 ```
+
+`Quiz` and `Question` are immutable: a quiz receives all of its questions through its constructor, and editing a quiz saves a new `Quiz` with the same id. `QuizResult` stores the participant's name rather than a reference to a `Participant`, so results can be saved and reloaded on their own.
 
 
 ### Sequence Diagram 1: Take Trivia Quiz
@@ -308,43 +319,50 @@ sequenceDiagram
     participant Controller as QuizController
     participant Interactor as QuizInteractor
     participant Session as QuizSession
+    participant Results as QuizResultDataAccessInterface
     participant Presenter as QuizPresenter
-    User->>View: Select and submit answer
+    participant ViewModel as QuizViewModel
+    User->>View: Select an answer and submit
     View->>Controller: submitAnswer(answerIndex)
-    Controller->>Interactor: execute(answerIndex)
+    Controller->>Interactor: submitAnswer(answerIndex)
     Interactor->>Session: submitAnswer(answerIndex)
-    Session-->>Interactor: isCorrect
-    Interactor->>Session: getScore()
-    Session-->>Interactor: score
-    Interactor->>Presenter: presentUpdatedState(score, progress)
-    Presenter->>View: updateDisplay()
-    View-->>User: Display updated score and progress
+    Session-->>Interactor: correct
+    opt Last question answered
+        Interactor->>Session: createResult()
+        Session-->>Interactor: QuizResult
+        Interactor->>Results: save(result)
+    end
+    Interactor->>Presenter: present(QuizOutputData)
+    Presenter->>ViewModel: setState(output)
+    ViewModel-->>View: propertyChange("state")
+    View-->>User: Show next question, score and progress (or final score)
 ```
+
+If no answer is selected, the interactor calls `presentError(...)` instead, and the view model fires an `"error"` event while the current question stays visible (Use Case 1, extension 3a).
 
 ### Sequence Diagram 2: Create and Save Trivia Quiz
 
 ```mermaid
 sequenceDiagram
     actor Creator as Quiz Creator
-    participant View as QuizView
+    participant Editor as QuizEditor
     participant Controller as CreateQuizController
     participant Interactor as CreateQuizInteractor
-    participant Quiz as Quiz
-    participant Repository as QuizRepository
+    participant Repository as CreateQuizInteractor.Repository
     participant Presenter as CreateQuizPresenter
-    Creator->>View: Submit quiz information
-    View->>Controller: createQuiz(title, questions)
-    Controller->>Interactor: execute(title, questions)
-    loop For each question
-    Interactor->>Quiz: addQuestion(question)
-    end
-    Interactor->>Repository: saveQuiz(quiz)
-    Repository-->>Interactor: Save confirmation
-    Interactor->>Presenter: presentSuccess()
-    Presenter->>View: updateDisplay()
-    View-->>Creator: Show confirmation
+    Creator->>Editor: Enter title and questions, click Save quiz
+    Editor->>Controller: save(existingId, title, questions)
+    Controller->>Interactor: save(existingId, title, questions)
+    Interactor->>Interactor: new Quiz(id, title, questions)
+    Interactor->>Repository: save(quiz)
+    Note over Repository: Lambda in Main: QuizFileStore.save(quiz),<br/>then InMemoryQuizDataAccessObject.save(quiz)
+    Interactor->>Presenter: saved(quiz)
+    Presenter-->>Editor: Select the saved quiz and show "Quiz saved."
+    Interactor-->>Controller: true
+    Controller-->>Editor: true (editor closes)
 ```
 
+If the quiz is invalid (for example, a blank title or no questions), the `Quiz` constructor rejects it, and the interactor calls `failed(message)` and returns `false`, so the editor stays open (Use Case 2, extensions 6a and 8a).
 
 ### Sequence Diagram 3: View Quiz Results
 
@@ -387,13 +405,47 @@ sequenceDiagram
     Presenter->>View: updateDisplay()
     View-->>Reviewer: Show answers and correctness
 ```
+### Sequence Diagram 5: Generate Quiz from Online Trivia Database
+
+```mermaid
+sequenceDiagram
+    actor Creator as Quiz Creator
+    participant Dialog as GenerateQuizDialog
+    participant Controller as GenerateQuizController
+    participant Interactor as GenerateQuizInteractor
+    participant Source as TriviaQuestionSource
+    participant Repository as GeneratedQuizRepository
+    participant Presenter as GenerateQuizPresenter
+    participant ViewModel as GenerateQuizViewModel
+    Creator->>Dialog: Choose title, category, difficulty and amount, click Generate
+    Dialog->>Controller: generate(title, categoryId, difficulty, amount)
+    Controller->>Interactor: generate(GenerateQuizInputData)
+    Interactor->>Source: fetchQuestions(amount, categoryId, difficulty)
+    Note over Source: Implemented by OpenTriviaDbClient,<br/>which converts OpenTDB JSON into Question entities
+    Source-->>Interactor: List<Question>
+    Interactor->>Interactor: pending = new Quiz(id, title, questions)
+    Interactor->>Presenter: presentPreview(GenerateQuizOutputData)
+    Presenter->>ViewModel: fire(PREVIEW, previewText)
+    ViewModel-->>Dialog: propertyChange("preview")
+    Dialog-->>Creator: Show generated questions
+    Creator->>Dialog: Click Save quiz
+    Dialog->>Controller: confirm()
+    Controller->>Interactor: confirm()
+    Interactor->>Repository: save(pending)
+    Note over Repository: Lambda in Main: QuizFileStore.save(quiz),<br/>then InMemoryQuizDataAccessObject.save(quiz)
+    Interactor->>Presenter: presentSaved(quizId, title)
+    Presenter->>ViewModel: fire(SAVED, message)
+    ViewModel-->>Dialog: propertyChange("saved")
+    Dialog-->>Creator: Confirm the quiz was saved
+```
+
+If OpenTDB reports too few matching questions, `fetchQuestions` throws a `TriviaSourceException` flagged as "not enough questions", and the interactor calls `presentError(...)` (Use Case 3, extension 4a). Closing the dialog without saving calls `discard()`, so nothing is saved (extension 6a). The interactor depends only on the `TriviaQuestionSource` and `GeneratedQuizRepository` interfaces it owns, never on `OpenTriviaDbClient` or the file store.
+
 ---
 
 ## How to Run
 
-*To be finalized once the application is implemented.*
-
-1. Clone the team's GitHub repository.
+1. Clone the GitHub repository.
 2. Open the Java project in IntelliJ IDEA.
 3. Configure the required JDK and project dependencies.
 4. Run the application's main class.
@@ -405,8 +457,7 @@ Internet access may be required for optional OpenTDB question retrieval; locally
 
 ## Notes
 
-- **Architecture:** The team plans to follow Clean Architecture by separating entities, use-case interactors, controllers, presenters, and infrastructure.
-- **Persistence:** Local JSON storage is a proposed option for quizzes and results; the exact implementation remains to be decided.
-- **Testing:** Unit tests should cover answer checking, score updates, quiz validation, and result retrieval. Use-case tests should also cover the documented extensions and failures.
-- **Possible extensions:** Timed questions, difficulty levels, randomized question order, leaderboard rankings, and API-based question import.
-- **Open decisions:** Confirm team responsibilities, final storage format, interface technology, and which optional features fit the project timeline.
+- **Architecture:** The program follows Clean Architecture: entities, use-case interactors with input/output boundaries, controllers, presenters and view models, and Swing views, wired together in `Main`.
+- **Persistence:** Quizzes are saved as one `.properties` file each in `data/quizzes/` (`QuizFileStore`); quiz results are saved as JSON Lines in `data/results.jsonl` (`JsonFileQuizResultDataAccessObject`). Saved quizzes are loaded when the app starts, and results are read from the file when a reviewer views them, so both persist between runs.
+- **Testing:** Runnable checks in `src/test/java/trivia` cover quiz creation and editing (`CreatorSaveCheck`, `CreatorPlaybackCheck`) and quiz generation with a fake trivia source (`GenerateQuizCheck`).
+- **Potential extensions past MVP:** Timed questions, more difficulty levels, randomized question order, and leaderboard rankings.
